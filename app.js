@@ -51,7 +51,8 @@ const U={uLen:{value:.065},uT:{value:0},uD:{value:110},uMap:{value:null},uRim:{v
 const VS=`attribute vec3 pd;uniform float uL,uLen,uT,uPuff,uJ;varying vec3 vN,vW,vB;varying vec2 vUv;
 void main(){vUv=uv;vec3 b=position+pd*uPuff;vB=b;vec3 n=normalize(normal);vec3 p=b+n*uLen*uL;
  p+=vec3(sin(uT*6.+b.y*7.)*.012,-.02*uL,-.03*uL+sin(uT*4.+b.x*6.)*.008)*uL;
- if(uJ>0.){float k=clamp((-.5-b.y)/.4,0.,1.);p+=n*k*(.1+.05*sin(uT*9.+b.x*9.))+vec3(0.,0.,-k*.12);}
+ if(uJ>0.){p+=n*smoothstep(-.1,.03,b.y)*.03*uJ;}
+ if(uJ>.5){float k=clamp((-.5-b.y)/.4,0.,1.);p+=n*k*(.1+.05*sin(uT*9.+b.x*9.))+vec3(0.,0.,-k*.12);}
  vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FUR=`uniform float uL,uD;uniform sampler2D uMap;uniform vec3 uRim,uKey;varying vec3 vN,vW,vB;varying vec2 vUv;
 float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -65,11 +66,25 @@ void main(){vec3 c=texture2D(uMap,vUv).rgb;float lum=dot(c,vec3(.3,.59,.11));
  #include <colorspace_fragment>
 }`;
 const JK=`uniform vec3 uKey,uLin;varying vec3 vN,vW,vB;varying vec2 vUv;
-void main(){bool tl=vB.z<-.1;float y0=tl?-.95:-.62;if(vB.y<y0||vB.y>.02)discard;if(tl&&vB.y<-.3&&abs(vB.x)<.2+(-.3-vB.y)*.9)discard;float fr=vB.z/length(vB.xz);if(fr>.6)discard;
- vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vW);float weave=.9+.1*sin(vB.x*260.)*sin(vB.y*260.);
- vec3 col=vec3(.012,.013,.016)*weave;float edge=smoothstep(.05,0.,min(min(vB.y-y0,.02-vB.y),(.6-fr)*.6));col=mix(col,uLin,edge*.95);
- float d=max(dot(n,normalize(uKey)),0.)*.9+.3;float sp=pow(max(dot(reflect(-normalize(uKey),n),V),0.),16.)*.3;float rim=pow(1.-max(dot(n,V),0.),3.)*.12;
- gl_FragColor=vec4(col*d+sp+rim,1.);
+void main(){bool tl=vB.z<-.1;float y0=tl?-.95:-.62;if(vB.y<y0||vB.y>.04)discard;if(tl&&vB.y<-.3&&abs(vB.x)<.2+(-.3-vB.y)*.9)discard;
+ float fr=vB.z/length(vB.xz),op=.64-clamp((vB.y+.45)*.32,0.,.16);if(fr>op)discard;
+ vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vW);vec3 L=normalize(uKey);
+ float tw=.9+.1*sin((vB.x+vB.y)*380.)*sin((vB.x-vB.y)*120.);
+ vec3 col=vec3(.05,.052,.062)*tw;float sh=.22;
+ float lap=step(-.34,vB.y)*smoothstep(.0,.015,fr-(op-.13-(vB.y+.34)*.12));col=mix(col,vec3(.028,.028,.034),lap);sh=mix(sh,.75,lap);
+ float ed=min(min(vB.y-y0,.04-vB.y),(op-fr)*.7);col=mix(col,uLin,smoothstep(.011,.0,ed)*.95);
+ if(tl)col*=1.-.55*smoothstep(.007,0.,abs(vB.x));col*=1.-.3*smoothstep(.006,0.,abs(vB.y+.28));
+ vec2 pq=vec2(vB.x-.74,vB.y+.1);if(vB.z>.15&&abs(pq.x)<.07&&pq.y>-.005&&pq.y<.045-abs(pq.x)*.45)col=uLin*1.1;
+ if(vB.z>.15&&abs(pq.x)<.085&&abs(pq.y+.01)<.004)col*=.4;
+ float d=max(dot(n,L),0.)*.9+.3;float sp=pow(max(dot(reflect(-L,n),V),0.),26.)*sh;float rim=pow(1.-max(dot(n,V),0.),3.)*.18;
+ gl_FragColor=vec4(col*d+sp+rim*vec3(.4,.9,.9),1.);
+ #include <colorspace_fragment>
+}`;
+const SHIRT=`uniform vec3 uKey;uniform sampler2D uMap;varying vec3 vN,vW,vB;varying vec2 vUv;
+void main(){float fr=vB.z/length(vB.xz);if(vB.y<-.52||vB.y>.035||fr<.47)discard;vec3 c=texture2D(uMap,vUv).rgb;if((c.r-c.g)>.18&&c.b>c.g*.8)discard;
+ vec3 n=normalize(vN);float d=max(dot(n,normalize(uKey)),0.)*.75+.4;vec3 col=vec3(.95,.95,.93);
+ col*=1.-.18*smoothstep(.014,0.,abs(vB.x));col*=.94+.06*sin(vB.y*300.);float by=mod(vB.y+.6,.13)-.065;if(length(vec2(vB.x,by))<.016)col=vec3(.12,.13,.15);
+ gl_FragColor=vec4(col*d,1.);
  #include <colorspace_fragment>
 }`;
 
@@ -102,12 +117,13 @@ function init3d({geo,eyes,mat}){
  const base=new THREE.Mesh(geo,mat);H.add(base);G.base=base;U.uMap.value=mat.map;
  const SH=innerWidth<520?26:32;
  for(let i=1;i<=SH;i++)H.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FUR,uniforms:{...U,uL:{value:i/SH}}})));
+ H.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:SHIRT,uniforms:{...U,uL:{value:1},uLen:{value:.072}}})));
  H.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:JK,side:THREE.DoubleSide,uniforms:{...U,uJ:{value:1},uL:{value:1},uLen:{value:.085},uLin:{value:new THREE.Color('#0abab5')}}})));
  G.run=new THREE.Group();H.add(G.run);
  const pink=new THREE.MeshStandardMaterial({color:'#f2a99c',roughness:.5}),bean=new THREE.MeshStandardMaterial({color:'#df7d76',roughness:.4});
  const foot=x=>{const f=new THREE.Group(),s=new THREE.Mesh(new THREE.SphereGeometry(.15,24,18),pink);s.scale.set(1,1.25,.45);f.add(s);
-  for(const [bx,by] of[[-.075,.13],[-.026,.16],[.026,.16],[.075,.13]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),bean);b.position.set(bx,by,-.06);f.add(b)}
-  const p2=new THREE.Mesh(new THREE.SphereGeometry(.06,14,10),bean);p2.position.set(0,-.04,-.07);p2.scale.set(1.2,1,.5);f.add(p2);f.position.set(x,-.9,-.68);G.run.add(f);return f};
+  for(const [bx,by] of[[-.075,-.12],[-.026,-.155],[.026,-.155],[.075,-.12]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),bean);b.position.set(bx,by,-.06);f.add(b)}
+  const p2=new THREE.Mesh(new THREE.SphereGeometry(.06,14,10),bean);p2.position.set(0,.05,-.07);p2.scale.set(1.3,1.1,.5);f.add(p2);f.position.set(x,-.9,-.68);G.run.add(f);return f};
  G.feet=[foot(.32),foot(-.3)];
  G.lids=eyes.map(e=>{const dn=new THREE.Vector3(e.x*.6,.45,.9).normalize(),g=new THREE.Group();
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),new THREE.MeshStandardMaterial({color:'#d9994d',roughness:.85}));cap.scale.set(1.15,.95,.5);g.add(cap);
