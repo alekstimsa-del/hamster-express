@@ -19,7 +19,7 @@ const Q=[
  {k:'Турникеты',q:'Как прошла оплата и проход через турникет?',o:['Легко','С заминкой','Не пускал']},
  {k:'Пересадка',q:'Удобно ли было пересаживаться на метро или другой транспорт?',o:['Удобно','Нормально','Неудобно']},
  {k:'Свой ответ',q:'Чего не хватает в вагоне?',text:true,tags:['Розетки','Wi-Fi','Кондиционер','Места','Табло','Чистота','Поручни']}];
-const BD=[[1,'Пассажир','🎫','Оцени первую поездку',0],[5,'Попутчик','🎀','5 оценённых поездок',2],[15,'Контролёр','🧢','15 поездок',5],[30,'Машинист','⭐','30 поездок',7],[60,'Легенда МЦД','👑','60 поездок',10]];
+const BD=[[0,'Пассажир','🎫','Стартовое звание',0],[1,'Попутчик','🎀','Оцени первую поездку',2],[15,'Контролёр','🧢','15 поездок',5],[30,'Машинист','⭐','30 поездок',7],[60,'Легенда МЦД','👑','60 поездок',10]];
 const FACE=['<svg viewBox="0 0 56 56"><path d="M15 25q5-6 10 0M31 25q5-6 10 0" stroke="#033" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M17 33q11 12 22 0z" fill="#033"/></svg>',
  '<svg viewBox="0 0 56 56"><circle cx="20" cy="24" r="3.5" fill="#3a2406"/><circle cx="36" cy="24" r="3.5" fill="#3a2406"/><path d="M19 36h18" stroke="#3a2406" stroke-width="3.5" stroke-linecap="round"/></svg>',
  '<svg viewBox="0 0 56 56"><path d="M15 19l8 3M41 19l-8 3" stroke="#3a0612" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="27" r="3.5" fill="#3a0612"/><circle cx="36" cy="27" r="3.5" fill="#3a0612"/><path d="M19 40q9-9 18 0" stroke="#3a0612" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>'];
@@ -280,7 +280,7 @@ function submit(){if(limit(rt)){show('route');return}
  const n=rides.length,p=cb(n+1),stops=Math.abs(rt.to-rt.f);
  rides.unshift({t:Date.now(),l:rt.l,f:rt.f,to:rt.to,stops,pct:p,a:ans.slice(0,6),txt:txt.slice(0,300),tags:[...tags],ph:photos.length});rides=rides.slice(0,200);store.set('rides',rides);
  const up=rank(n+1)>rank(n);lastBadge=BD.find(b=>b[0]===n+1)||null;dress();setSigns();
- $('#cbBig').textContent=p+'%';$('#cbH').textContent='Кэшбэк за эту поездку';$('#cbUp').hidden=!up;$('#cbUp').textContent=`Новое звание «${BD[rank(n+1)-1][1]}» — кэшбэк ${p}%`;if(!p)$('#cbH').textContent='Кэшбэк 0% — звание «Попутчик» даст 2%';
+ $('#cbBig').textContent=p+'%';$('#cbH').textContent='Кэшбэк за эту поездку';$('#cbUp').hidden=!up;$('#cbUp').textContent=`Новое звание «${BD[rank(n+1)-1][1]}» — кэшбэк ${p}%`;
  segs($('#cbSeg'),5,nextProg(n+1));$('#cbS').textContent=`${rides.length} ${plural(rides.length,'поездка','поездки','поездок')} оценено`;$('#cbN').textContent=nextTxt(n+1).replace('Ещё ','ещё ');
  $('#s-cash').classList.remove('pop');show('cash');puffT=0;setTimeout(coins,700)}
 function coins(){const n=6,a=app.clientWidth;let got=0;
