@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Hamster Express</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплый, живой — разговор с хомяком-проводником
+   IDEA: поездка по МЦД: выбираешь маршрут, каждый вопрос — станция
+   PICTURE: живой 3D-хомяк в пиджаке на весь верх экрана, рельсы и тоннель
+   COLOUR and TYPE: молоко #f2ebe1, терракота #d9603b, тиффани #0abab5, олива #4f6b4a; Unbounded + Manrope
+   LAYOUT: 3D-сцена сверху, выезжающая панель снизу, нижняя панель вкладок */
+:root{color-scheme:dark;--bg:#0b0908;--bg2:#1d1814;--sur:#16120f;--t:#f6efe4;--m:#a3968a;--a:#e2683f;--a2:#8fae8a;--a3:#0abab5;--a3d:#4fe0da;--on:#fff;--ln:#ffffff1c;--card:#ffffff0c;--as:#e2683f55;--as2:#e2683f24;--t3:#0abab526}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#050403;color:var(--t);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--a3);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;margin:0 auto;max-width:480px;height:100%;overflow:hidden;background:radial-gradient(90% 45% at 50% 22%,#0abab526,transparent 70%),linear-gradient(180deg,#1d1814,#0b0908 65%)}
+@media(min-width:520px){#app{box-shadow:0 0 0 1px var(--ln),0 30px 80px #2a241e30}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hd{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:18px;right:18px;display:flex;align-items:center;gap:9px;z-index:30;font:700 13px Unbounded;pointer-events:none;color:#f6efe4}
+.hd img{width:36px;height:36px;border-radius:11px;box-shadow:0 4px 14px #2a241e30}.hd em{font-style:normal;color:var(--a)}.hd .sp{flex:1}
+.pill{pointer-events:auto;height:38px;min-width:38px;padding:0 13px;border-radius:99px;background:#ffffff1c;color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px Manrope;border:1px solid #ffffff2a}
+.pill svg{width:18px;height:18px}.pill[hidden]{display:none}
+.scr{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.scr.on{opacity:1;transform:none}.scr.on .sheet,.scr.on .tap{pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#211b16,#120f0d 40%);border-top:1px solid #ffffff17;border-radius:34px 34px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom) + 104px);box-shadow:0 -18px 50px #000a;overflow-y:auto}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:4px;background:var(--ln)}
+.tb .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 176px)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:var(--as2);color:var(--a);font:700 12.5px Manrope}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}.chip.t{background:var(--t3);color:var(--a3d)}
+h1,h2{font:700 clamp(23px,7vw,29px)/1.08 Unbounded;letter-spacing:-.6px;margin:12px 0 0;text-wrap:balance}
+h3{font:700 15px Unbounded;margin:22px 0 0}
+.mu{color:var(--m);font-size:14px;margin:6px 0 0}
+.btn{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 26px);height:60px;border-radius:20px;background:linear-gradient(180deg,#f07b52,#cf5530);color:var(--on);font:700 15px Unbounded;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 1px 0 #ffffff66,0 5px 0 #8a3318,0 16px 30px #e2683f55;transition:transform .12s,box-shadow .12s,opacity .2s;z-index:5}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff66,0 1px 0 #8a3318,0 8px 20px #e2683f44}.btn[disabled]{opacity:.4;box-shadow:none;pointer-events:none}
+.tb .btn{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.btn.two{right:auto;width:64px;background:#ffffff12;color:var(--t);box-shadow:inset 0 1px 0 #ffffff1c,0 5px 0 #00000080}.btn.two+.btn{left:96px}
+.seg{display:flex;gap:5px}.seg i{flex:1;height:6px;border-radius:6px;background:var(--ln);transition:background .4s}.seg i.d{background:var(--a)}.seg.t i.d{background:var(--a3)}
+.card{margin-top:16px;padding:15px 16px;border-radius:22px;background:linear-gradient(160deg,#ffffff10,#ffffff05);border:1px solid #ffffff12}
+.coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d0,#ffd34d 35%,#c98a00 80%);box-shadow:inset 0 -3px 0 #8a5a00,0 4px 12px #c98a0055;display:grid;place-items:center;font:700 15px Unbounded;color:#6a3f00;flex:none}
+.row{display:flex;align-items:center;gap:10px}.big{margin-left:auto;font:700 22px Unbounded;color:var(--a3d)}
+.lock{margin-top:12px;padding:13px 15px;border-radius:18px;background:var(--t3);color:var(--a3d);font:700 13.5px Manrope;display:flex;gap:10px;align-items:center}
+.lock svg{width:22px;height:22px;flex:none}
+/* вкладки */
+#tabs{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:35;height:68px;border-radius:24px;background:#1c1713f0;border:1px solid #ffffff14;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 34px #0006;display:grid;grid-template-columns:repeat(5,1fr);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#tabs.off{transform:translateY(130%)}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 10.5px Manrope;color:#a89c8f;position:relative}
+#tabs svg{width:23px;height:23px}
+#tabs button.on{color:var(--a)}#tabs button.on::before{content:"";position:absolute;top:7px;width:5px;height:5px;border-radius:50%;background:var(--a3)}
+</style>
+<main id="app">
+<canvas id="gl" aria-label="3D-хомяк"></canvas>
+<div class="hd"><img src="logo.jpg" alt="">Hamster <em>Express</em><span class="sp"></span><span class="pill" id="prog" hidden></span><button class="pill" id="snd" aria-label="Звук"></button></div>
+
+<style>#load{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:#0b0908;color:#f6efe4;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#load div{width:210px;text-align:center;font:700 14px Unbounded}#load b{display:block;height:6px;border-radius:6px;background:var(--ln);margin-top:14px;overflow:hidden}#load b i{display:block;height:100%;width:0;background:var(--a3);transition:width .2s}</style>
+<div id="load"><div>Хомяк надевает пиджак…<b><i id="lbar"></i></b><span class="mu" id="lpc">0%</span></div></div>
+
+<!-- ГЛАВНАЯ -->
+<style>
+.hero{position:absolute;left:16px;right:16px;bottom:calc(51% + 14px);display:flex;align-items:center;gap:8px}
+.hero .st{flex:1;color:#e9dfd3;font:700 12.5px Manrope;line-height:1.3}.hero .st b{display:block;font:700 14px Unbounded;color:#fff}
+.hero button{height:46px;padding:0 15px;border-radius:16px;background:#ffffff1c;border:1px solid #ffffff2e;color:#fff;font:700 13px Manrope;display:flex;align-items:center;gap:7px;backdrop-filter:blur(12px)}
+.hero button:active{transform:scale(.94)}.hero button svg{width:18px;height:18px}
+#bub{position:absolute;z-index:45;padding:9px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#2a241e;font:700 14px Manrope;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+#bub.on{opacity:1;transform:none}#bub.good{background:#0abab5;color:#fff}#bub.bad{background:#3a4a66;color:#fff}
+.emo{position:absolute;z-index:44;font-size:24px;pointer-events:none;animation:emo 1.5s ease-out forwards;opacity:0}
+@keyframes emo{0%{opacity:0;transform:translateY(10px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.2)}}
+</style>
+<div id="bub"></div>
+<section class="scr tb" id="s-home">
+ <div class="hero tap"><div class="st"><b>Хомяк-экспресс</b><span id="hStat">Бежит вместо поезда</span></div>
+  <button data-p="pet"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.7 5c2 0 3.6 1.1 4.3 2.6C11.7 6.1 13.3 5 15.3 5c3.4 0 5.5 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>Погладить</button>
+  <button data-p="fast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Быстрее</button></div>
+ <div class="sheet" style="top:49%">
+  <span class="chip t"><i></i>Опрос пассажиров МЦД</span>
+  <h1>Как прошла поездка?</h1>
+  <div class="card"><div class="row"><span class="coin">₽</span><div><b style="font:700 14px Unbounded">Твой кэшбэк</b><div class="mu" style="margin:0;font-size:12.5px" id="hRank">Звание: —</div></div><span class="big" id="hPct">1%</span></div>
+   <div class="seg t" id="hSeg" style="margin-top:12px"></div><div class="mu" style="font-size:12.5px;margin-top:8px" id="hTxt"></div></div>
+  <div class="lock" id="hLock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="hLockT"></span></div>
+  <button class="btn" id="go">Выбрать поездку</button>
+ </div>
+</section>
+
+<!-- МАРШРУТ -->
+<style>
+.dia{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.dia button{text-align:left;padding:12px 13px;border-radius:18px;background:linear-gradient(160deg,#ffffff10,#ffffff04);border:1.5px solid transparent;min-height:64px}
+.dia b{display:flex;align-items:center;gap:8px;font:700 15px Unbounded}.dia b i{width:12px;height:12px;border-radius:50%}
+.dia small{display:block;color:var(--m);font-size:11.5px;margin-top:3px;line-height:1.3}
+.dia button.on{border-color:var(--a3);background:var(--t3)}
+.fld{display:grid;grid-template-columns:1fr 44px;gap:8px;margin-top:14px;align-items:center}
+.fld .st{display:flex;flex-direction:column;gap:8px}
+.fld .st button{display:flex;align-items:center;gap:10px;height:54px;padding:0 14px;border-radius:16px;background:var(--card);text-align:left;font:700 15px Manrope}
+.fld .st button span{color:var(--m);font:600 12px Manrope;width:44px;flex:none}
+.fld .st button.ph{color:var(--m);font-weight:600}
+.swap{width:44px;height:44px;border-radius:14px;background:var(--t3);color:var(--a3d);display:grid;place-items:center}
+.swap svg{width:20px;height:20px}
+.err{color:var(--a);font:700 13px Manrope;margin:10px 0 0}
+.rt{margin-top:10px;font:700 13px Manrope;color:var(--a3d)}
+</style>
+<section class="scr" id="s-route">
+ <div class="sheet" style="top:30%">
+  <h2 style="margin-top:4px">Какая была поездка?</h2>
+  <p class="mu">Выбери диаметр и станции — так мы поймём, где что улучшать</p>
+  <div class="dia" id="dia"></div>
+  <div class="fld"><div class="st"><button id="fFrom" class="ph"><span>Откуда</span><em style="font-style:normal">Станция</em></button><button id="fTo" class="ph"><span>Куда</span><em style="font-style:normal">Станция</em></button></div>
+   <button class="swap" id="swap" aria-label="Поменять местами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4v16M8 4L4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg></button></div>
+  <div class="rt" id="rtInfo"></div><p class="err" id="rtErr" hidden></p>
+  <button class="btn two tap" data-go="home" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="btn" id="startQ" disabled>Начать опрос</button>
+ </div>
+</section>
+
+<!-- выбор станции -->
+<style>
+#pick{position:absolute;inset:0;z-index:70;background:#000a;display:none}
+#pick.on{display:block}
+#pick .pn{position:absolute;left:0;right:0;bottom:0;top:12%;background:var(--sur);border-radius:30px 30px 0 0;display:flex;flex-direction:column;animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60%)}}
+#pick header{padding:20px 20px 10px}
+#pick input{width:100%;height:50px;border-radius:16px;background:var(--card);padding:0 16px;font-size:16px;margin-top:12px}
+#pick ul{list-style:none;margin:0;padding:4px 20px 30px;overflow-y:auto;flex:1}
+#pick li button{width:100%;display:flex;align-items:center;gap:14px;min-height:48px;text-align:left;font:600 16px Manrope;position:relative}
+#pick li button::before{content:"";width:14px;height:14px;border-radius:50%;border:3px solid var(--lc);background:var(--sur);flex:none;z-index:1}
+#pick li:not(:last-child) button::after{content:"";position:absolute;left:5.5px;top:50%;width:3px;height:100%;background:var(--lc)}
+#pick li button[disabled]{opacity:.35}
+</style>
+<div id="pick" role="dialog" aria-label="Выбор станции"><div class="pn"><header><div class="row"><b style="font:700 18px Unbounded" id="pkT">Откуда</b><span class="sp" style="flex:1"></span><button class="pill" id="pkX" aria-label="Закрыть">✕</button></div><input id="pkQ" placeholder="Поиск станции" autocomplete="off"></header><ul id="pkL"></ul></div></div>
+
+<!-- ВОПРОСЫ -->
+<style>
+.q .sheet{top:44%}
+.orbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.oc{position:relative;border-radius:24px;padding:14px 4px 13px;text-align:center;background:linear-gradient(160deg,#ffffff12,#ffffff04);border:1.5px solid transparent;transition:transform .2s,border-color .2s,background .2s}
+.oc b{display:block;font:700 12.5px Unbounded;margin-top:10px}
+.oc.on{border-color:var(--a);background:var(--as2);box-shadow:0 10px 28px var(--as)}
+.orb{width:64px;height:64px;margin:0 auto;border-radius:50%;position:relative;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.orb svg{position:absolute;inset:0;width:100%;height:100%}
+.o0{background:radial-gradient(circle at 32% 28%,#eafff2 0,#5ddc8f 28%,#1b8f50 70%,#073a1e 100%);box-shadow:0 10px 24px #2a9a5a44}
+.o1{background:radial-gradient(circle at 32% 28%,#fff8dd 0,#ffd45e 28%,#cf8a10 70%,#4a2c02 100%);box-shadow:0 10px 24px #d0901a44}
+.o2{background:radial-gradient(circle at 32% 28%,#ffe3e8 0,#ff6b7f 28%,#b81d3c 70%,#3e0612 100%);box-shadow:0 10px 24px #c0304a44}
+.oc:active .orb{transform:scale(.82)}.oc.on .orb{transform:scale(1.08) rotate(-6deg)}
+.pt{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:pt .7s ease-out forwards}
+@keyframes pt{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.ta{width:100%;margin-top:16px;border-radius:20px;background:var(--card);border:1.5px solid var(--ln);padding:14px 16px;font:500 16px/1.45 Manrope;color:var(--t);min-height:88px;resize:none}
+.ta:focus{border-color:var(--a3);outline:0;box-shadow:0 0 0 5px var(--t3)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tag{padding:9px 13px;border-radius:12px;background:#ffffff10;font:700 13px Manrope;color:var(--m);min-height:38px}.tag.on{background:var(--a3);color:#fff}
+.phs{display:flex;gap:10px;margin-top:14px;overflow-x:auto}
+.th{position:relative;width:72px;height:72px;border-radius:16px;flex:none;background:#ddd center/cover}
+.th button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:13px;line-height:1}
+.add{flex:1;min-width:150px;height:72px;border-radius:16px;border:1.5px dashed #ffffff33;display:flex;align-items:center;justify-content:center;gap:8px;font:700 13px Manrope;color:var(--m)}.add svg{width:22px;height:22px}
+</style>
+<section class="scr q" id="s-q">
+ <div class="sheet">
+  <div class="seg" id="qSeg"></div>
+  <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:6px"><span class="chip"><i></i><span id="qk"></span></span><span class="chip t" id="qRoute"></span></div>
+  <h2 id="qt"></h2>
+  <div id="qBody"></div>
+  <button class="btn two" id="back" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="btn" id="next">Дальше</button>
+ </div>
+</section>
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<!-- КЭШБЭК после опроса -->
+<style>
+#s-cash{--t:#fff;--m:#cfc4b8;--ln:#ffffff26;--card:#ffffff10;color:#fff}#s-cash .ctr{position:absolute;left:0;right:0;top:50%;text-align:center;padding:0 22px}
+#s-cash .pc{font:700 clamp(60px,20vw,80px)/1 Unbounded;letter-spacing:-3px;color:var(--a3);transform:scale(.4);opacity:0;transition:transform .6s cubic-bezier(.3,1.7,.5,1),opacity .3s}
+#s-cash.pop .pc{transform:none;opacity:1}
+.fly{position:absolute;z-index:40;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .2s .6s}
+.up{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:99px;background:var(--a3);color:#fff;font:700 13px Manrope}
+</style>
+<section class="scr" id="s-cash">
+ <div class="ctr"><div class="pc" id="cbBig">1%</div><h2 style="font-size:21px" id="cbH">Кэшбэк за поездку</h2><p class="mu">Хомяк спрятал монетки за щёки. Вернётся на карту, которой ты платил</p><span class="up" id="cbUp" hidden></span>
+  <div class="card" style="text-align:left"><div class="seg t" id="cbSeg"></div><div class="row" style="justify-content:space-between;margin-top:9px"><span class="mu" style="margin:0;font-size:12.5px" id="cbS"></span><b style="font:700 12.5px Unbounded;color:var(--a3)" id="cbN"></b></div></div></div>
+ <button class="btn tap" data-go="done">Забрать</button>
+</section>
+
+<!-- ИТОГ -->
+<style>
+.bdg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px;text-align:center;font:700 10.5px Manrope;color:var(--m)}
+.hx{width:52px;height:58px;margin:0 auto 7px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:22px;background:#ffffff14}
+.g .hx{background:linear-gradient(160deg,#e9a07f,var(--a))}.g{color:var(--t)}
+.c .hx{background:linear-gradient(160deg,#7fe0dc,var(--a3));transform:scale(1.1)}.c{color:var(--a3d)}
+.o .hx{filter:grayscale(1);opacity:.4}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat div{border-radius:18px;background:var(--card);padding:11px 12px;font-size:12px;color:var(--m)}.stat b{display:block;font:700 21px Unbounded;color:var(--t)}
+#medal{position:absolute;inset:0;z-index:75;display:none;place-items:center;background:#000b;backdrop-filter:blur(6px)}#medal.on{display:grid}
+#medal .box{text-align:center;color:#fff;perspective:600px}
+#medal .m3{width:150px;height:168px;margin:0 auto 20px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(115deg,#bff3f0 10%,var(--a3) 40%,#fff 50%,var(--a3) 60%,#05605d);background-size:250% 100%;display:grid;place-items:center;font-size:64px;animation:spin 1.6s cubic-bezier(.2,.8,.2,1),shine 2.4s linear infinite}
+@keyframes spin{from{transform:rotateY(-540deg) scale(.3)}to{transform:none}}@keyframes shine{to{background-position:-250% 0}}
+</style>
+<section class="scr" id="s-done">
+ <div class="sheet" style="top:38%">
+  <h2 style="margin-top:4px">Спасибо!</h2><p class="mu" id="dRoute">Твой отзыв ушёл команде МЦД</p>
+  <div class="bdg" id="bdg"></div>
+  <div class="stat"><div><b id="stR">1</b>поездок</div><div><b id="stC" style="color:var(--a3d)">1%</b>кэшбэк</div><div><b id="stS">0</b>станций</div></div>
+  <button class="btn" data-go="home">Готово</button>
+ </div>
+</section>
+<div id="medal" role="dialog" aria-label="Новый значок"><div class="box"><div class="m3" id="mIc"></div><div style="font:700 13px Manrope;opacity:.85">Новый значок</div><div style="font:700 26px Unbounded;margin-top:6px" id="mNm"></div><button class="pill" style="margin:22px auto 0;color:var(--t);padding:0 26px;height:48px" id="mOk">Ура!</button></div></div>
+
+<!-- ВКЛАДКА КЭШБЭК -->
+<style>
+.ring{position:relative;width:170px;height:170px;margin:6px auto 0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 40px Unbounded;color:var(--a3d)}
+.ring small{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:700 11.5px Manrope;color:var(--m)}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.lv i{padding:9px 2px;border-radius:12px;background:var(--card);display:grid;place-items:center;font:700 10.5px Manrope;font-style:normal;color:var(--m);text-align:center;line-height:1.25}.lv i b{font:700 15px Unbounded}
+.lv i.d{background:linear-gradient(160deg,#3fd6d1,#078f8b);color:#fff}.lv i.c{outline:2px solid var(--a3);outline-offset:-2px}
+.hist{list-style:none;padding:0;margin:8px 0 0}.hist li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hist li i{width:10px;height:10px;border-radius:50%;flex:none}.hist li b{display:block;font-weight:700}.hist li span{color:var(--m);font-size:12.5px}.hist li em{margin-left:auto;font:700 14px Unbounded;font-style:normal;color:var(--a3d)}
+.empty{color:var(--m);font-size:14px;padding:14px 0}
+.demo{display:block;margin:18px auto 0;color:var(--m);font:600 12.5px Manrope;text-decoration:underline;padding:8px}
+</style>
+<section class="scr tb" id="s-wallet">
+ <div class="sheet" style="top:26%">
+  <h2 style="margin-top:4px">Кэшбэк</h2><p class="mu">Зависит от звания: чем больше поездок оценишь, тем выше кэшбэк — до 10%</p>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff14" stroke-width="12"/><circle id="wArc" cx="60" cy="60" r="52" fill="none" stroke="#0abab5" stroke-width="12" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" style="transition:stroke-dashoffset 1s"/></svg><b id="wPct">1%</b><small>из 10%</small></div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:9px"><b style="font:700 13px Unbounded" id="wNx"></b><span class="mu" style="margin:0;font-size:12.5px" id="wNn"></span></div><div class="seg t" id="wSeg"></div></div>
+  <h3>Звания и кэшбэк</h3><div class="lv" id="wLv"></div>
+  <h3>Оценённые поездки</h3><ul class="hist" id="wHist"></ul>
+  <p class="mu" style="font-size:12.5px">Одну поездку можно оценить один раз. Следующая — не раньше чем через 15 минут, не больше 4 поездок в день.</p>
+  <button class="demo" id="demoReset">Демо: очистить историю</button>
+ </div>
+</section>
+
+<!-- ВКЛАДКА ЗАГРУЗКА -->
+<style>
+#s-load{background:radial-gradient(80% 40% at 50% 0%,#0abab51f,transparent 70%),var(--bg)}
+#s-load .in{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 74px) 18px 120px}
+.lch{display:flex;gap:7px;margin-top:14px;overflow-x:auto}.lch button{flex:none;height:40px;padding:0 14px;border-radius:13px;background:#ffffff10;font:700 13px Manrope;display:flex;align-items:center;gap:7px}.lch button i{width:10px;height:10px;border-radius:50%}
+.lch button.on{background:#fff;color:#111}
+.det{margin-top:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(160deg,#ffffff12,#ffffff04);border:1px solid #ffffff14;display:flex;align-items:center;gap:14px;min-height:76px}
+.det b{display:block;font:700 15px Unbounded}.det span{font-size:13px;color:var(--m)}.det em{margin-left:auto;font:700 28px Unbounded;font-style:normal}
+.chart{position:relative;margin-top:14px}
+.bars{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 0;scrollbar-width:none}.bars::-webkit-scrollbar{display:none}
+.bar{flex:none;width:40px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.bar .col{position:relative;width:30px;height:250px;display:flex;align-items:flex-end}
+.bar .col i{display:block;width:100%;border-radius:10px 10px 6px 6px;height:var(--h);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 75%,#fff) 60%,var(--c) 80%);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);transition:height .8s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar .col i::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--c) 60%,#fff)}
+.bar.on .col i{outline:2px solid #fff;outline-offset:3px}
+.bar small{display:block;height:116px;margin-top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:700 12px Manrope;color:var(--m);white-space:nowrap}
+.bar.on small{color:#fff}
+.nav2{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.nav2 button{width:44px;height:44px;border-radius:14px;background:#ffffff12;display:grid;place-items:center}
+.lg{display:flex;align-items:center;gap:8px;margin-top:6px;font:600 12px Manrope;color:var(--m)}.lg i{flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,#2fd27a,#ffd23f,#ff4d4d)}
+</style>
+<section class="scr tb" id="s-load"><div class="in tap">
+ <span class="chip t"><i></i>Будни · 17:00</span><h2>Загрузка станций</h2><p class="mu">Чем выше столбик, тем больше людей. Листай вправо-влево и нажимай на станцию</p>
+ <div class="lch" id="lch"></div>
+ <div class="det" id="det"></div>
+ <div class="chart"><div class="bars" id="bars"></div></div>
+ <div class="lg">свободно<i></i>битком</div>
+ <div class="nav2"><button id="bPrev" aria-label="Левее"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bNext" aria-label="Правее"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <p class="mu" style="font-size:12px">Условная модель для макета: оценка по пересадочным узлам и удалённости от центра, не реальные данные пассажиропотока.</p>
+</div></section>
+
+<!-- ВКЛАДКА ЗНАЧКИ -->
+<style>.bl{display:grid;gap:10px;margin-top:16px}.bl>div{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--card)}.bl .hx{margin:0;flex:none}.bl b{font:700 14.5px Unbounded;display:block}.bl span{font-size:12.5px;color:var(--m)}.bl .seg{margin-top:7px}</style>
+<section class="scr tb" id="s-badges"><div class="sheet" style="top:30%"><h2 style="margin-top:4px">Значки</h2><p class="mu">Оценивай поездки — хомяк растёт в звании</p><div class="bl" id="bList"></div></div></section>
+
+<!-- ВКЛАДКА ИЗМЕНЕНИЯ -->
+<style>
+#s-fixes{background:var(--bg)}
+#s-fixes .in{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 76px) 20px 120px}
+.fx{display:flex;gap:12px;padding:15px 16px;border-radius:22px;background:linear-gradient(160deg,#ffffff10,#ffffff05);border:1px solid #ffffff12;margin-top:10px}
+.fx i{font-style:normal;width:42px;height:42px;border-radius:13px;background:var(--t3);display:grid;place-items:center;flex:none;font-size:20px}
+.fx em{font-style:normal;font:800 11px Manrope;color:var(--a3d)}.fx em.w{color:var(--a)}
+.fx b{display:block;font:700 14.5px Unbounded;margin-top:2px}.fx p{margin:4px 0 0;font-size:13.5px;color:var(--m);line-height:1.4}
+</style>
+<section class="scr tb" id="s-fixes"><div class="in tap">
+ <span class="chip t"><i></i>Твой голос услышан</span><h2>Что исправили по отзывам</h2><p class="mu">МЦД · за последний месяц. Пример данных для макета</p>
+ <div class="fx"><i>🔌</i><div><em>✓ СДЕЛАНО · ПО ТВОИМ ОТЗЫВАМ</em><b>Розетки у сидений</b><p>Установлены в 40 вагонах — об этом попросили 1200 пассажиров</p></div></div>
+ <div class="fx"><i>🧹</i><div><em>✓ СДЕЛАНО</em><b>Уборка в час пик</b><p>Дополнительная уборка вагонов на конечных станциях</p></div></div>
+ <div class="fx"><i>🌬</i><div><em>✓ СДЕЛАНО</em><b>Проветривание</b><p>Кондиционеры переведены на усиленный режим</p></div></div>
+ <div class="fx"><i>📶</i><div><em class="w">⏳ В РАБОТЕ</em><b>Стабильный Wi-Fi</b><p>Тестируют на участке Савёловская — Лобня</p></div></div>
+ <div class="fx"><i>🚪</i><div><em class="w">⏳ В РАБОТЕ</em><b>Турникеты без заминок</b><p>Обновляют считыватели карт на 12 станциях</p></div></div>
+</div></section>
+
+
+<!-- сон -->
+<style>
+#zz{position:absolute;inset:0;z-index:50;display:none;background:#0006;cursor:pointer}#zz.on{display:block}
+#zz span{position:absolute;font:700 Unbounded;color:var(--a3d);animation:z 2.4s ease-in infinite;opacity:0}
+@keyframes z{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-70px) scale(1.3)}}
+#zz p{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 120px);text-align:center;margin:0}#zz p b{display:block;font:700 22px Unbounded;color:#fff}#zz p .mu{color:#d8cdc0}
+</style>
+<div id="zz" role="button" aria-label="Разбудить хомяка"><span style="left:62%;top:20%;font-size:28px">z</span><span style="left:66%;top:18%;font-size:22px;animation-delay:.8s">z</span><span style="left:70%;top:16%;font-size:16px;animation-delay:1.6s">z</span><p><b>Хомяк задремал…</b><span class="mu">Коснись экрана, чтобы разбудить</span></p></div>
+
+<nav id="tabs" aria-label="Разделы">
+ <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M9 21l1-4M15 21l-1-4"/><circle cx="9" cy="14" r=".8" fill="currentColor"/><circle cx="15" cy="14" r=".8" fill="currentColor"/></svg>Поездка</button>
+ <button data-tab="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V13M10 20V8M15 20v-5M20 20V4"/></svg>Загрузка</button>
+ <button data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 7.5v9M10 7.5h3a2.5 2.5 0 010 5h-4M8.5 15h4"/></svg>Кэшбэк</button>
+ <button data-tab="badges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M9 11l2 2 4-4"/></svg>Значки</button>
+ <button data-tab="fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1016 0 8 8 0 00-16 0"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>Изменения</button>
+</nav>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
