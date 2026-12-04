@@ -31,9 +31,16 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .pill svg{width:18px;height:18px}.pill[hidden]{display:none}
 .scr{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
 .scr.on{opacity:1;transform:none}.scr.on .sheet,.scr.on .tap{pointer-events:auto}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#211b16,#120f0d 40%);border-top:1px solid #ffffff17;border-radius:34px 34px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom) + 104px);box-shadow:0 -18px 50px #000a;overflow-y:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#211b16,#120f0d 40%);border-top:1px solid #ffffff17;border-radius:34px 34px 0 0;padding:26px 22px 0;max-height:calc(100% - 64px - env(safe-area-inset-top));box-shadow:0 -18px 50px #000a;overflow-y:auto}
 .sheet::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:4px;background:var(--ln)}
-.tb .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 176px)}
+.tb .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.foot{position:sticky;bottom:0;display:flex;gap:12px;margin:14px -22px 0;padding:12px 22px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(#120f0d00,#120f0d 28%);z-index:5}
+.tb .foot{padding-bottom:6px}
+.foot .btn{position:relative;left:auto;right:auto;bottom:auto;flex:1;width:auto}.foot .btn.two{flex:0 0 64px;width:64px}.foot .btn.two+.btn{left:auto}
+#app{height:100dvh}
+@media (max-height:740px){h1,h2{font-size:22px;margin-top:8px}.sheet{padding-top:20px}.card{margin-top:10px;padding:11px 13px}.mu{font-size:13px}.btn{height:52px;font-size:14px}
+ .foot{margin-top:8px;padding-top:8px}#tabs{height:58px;bottom:calc(env(safe-area-inset-bottom) + 8px)}#tabs svg{width:20px;height:20px}.tb .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+ .hero{margin-bottom:10px}.hero button{height:40px;font-size:12.5px}#s-home .chip{display:none}.orb{width:54px;height:54px}.oc{padding:10px 4px}.orbs{margin-top:12px}.dia button{padding:9px 11px;min-height:54px}.fld .st button{height:48px}}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:var(--as2);color:var(--a);font:700 12.5px Manrope}
 .chip i{width:7px;height:7px;border-radius:50%;background:currentColor}.chip.t{background:var(--t3);color:var(--a3d)}
 h1,h2{font:700 clamp(23px,7vw,29px)/1.08 Unbounded;letter-spacing:-.6px;margin:12px 0 0;text-wrap:balance}
@@ -41,7 +48,7 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 .mu{color:var(--m);font-size:14px;margin:6px 0 0}
 .btn{position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 26px);height:60px;border-radius:20px;background:linear-gradient(180deg,#f07b52,#cf5530);color:var(--on);font:700 15px Unbounded;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 1px 0 #ffffff66,0 5px 0 #8a3318,0 16px 30px #e2683f55;transition:transform .12s,box-shadow .12s,opacity .2s;z-index:5}
 .btn:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff66,0 1px 0 #8a3318,0 8px 20px #e2683f44}.btn[disabled]{opacity:.4;box-shadow:none;pointer-events:none}
-.tb .btn{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+
 .btn.two{right:auto;width:64px;background:#ffffff12;color:var(--t);box-shadow:inset 0 1px 0 #ffffff1c,0 5px 0 #00000080}.btn.two+.btn{left:96px}
 .seg{display:flex;gap:5px}.seg i{flex:1;height:6px;border-radius:6px;background:var(--ln);transition:background .4s}.seg i.d{background:var(--a)}.seg.t i.d{background:var(--a3)}
 .card{margin-top:16px;padding:15px 16px;border-radius:22px;background:linear-gradient(160deg,#ffffff10,#ffffff05);border:1px solid #ffffff12}
@@ -58,14 +65,16 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 </style>
 <main id="app">
 <canvas id="gl" aria-label="3D-хомяк"></canvas>
-<div class="hd"><img src="logo.jpg" alt="">Hamster <em>Express</em><span class="sp"></span><span class="pill" id="prog" hidden></span><button class="pill" id="snd" aria-label="Звук"></button></div>
+<div class="hd"><span class="sp"></span><span class="pill" id="prog" hidden></span><button class="pill" id="snd" aria-label="Звук"></button></div>
 
 <style>#load{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:#0b0908;color:#f6efe4;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}#load div{width:210px;text-align:center;font:700 14px Unbounded}#load b{display:block;height:6px;border-radius:6px;background:var(--ln);margin-top:14px;overflow:hidden}#load b i{display:block;height:100%;width:0;background:var(--a3);transition:width .2s}</style>
 <div id="load"><div>Хомяк надевает пиджак…<b><i id="lbar"></i></b><span class="mu" id="lpc">0%</span></div></div>
 
 <!-- ГЛАВНАЯ -->
 <style>
-.hero{position:absolute;left:16px;right:16px;bottom:calc(51% + 14px);display:flex;align-items:center;gap:8px}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-height:calc(100% - 64px - env(safe-area-inset-top))}
+.dock .sheet{position:relative;max-height:none;min-height:0;flex:0 1 auto}
+.hero{display:flex;justify-content:center;gap:10px;margin:0 16px 14px}
 .hero .st{flex:1;color:#e9dfd3;font:700 12.5px Manrope;line-height:1.3}.hero .st b{display:block;font:700 14px Unbounded;color:#fff}
 .hero button{height:46px;padding:0 15px;border-radius:16px;background:#ffffff1c;border:1px solid #ffffff2e;color:#fff;font:700 13px Manrope;display:flex;align-items:center;gap:7px;backdrop-filter:blur(12px)}
 .hero button:active{transform:scale(.94)}.hero button svg{width:18px;height:18px}
@@ -76,17 +85,17 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 </style>
 <div id="bub"></div>
 <section class="scr tb" id="s-home">
- <div class="hero tap"><div class="st"><b>Хомяк-экспресс</b><span id="hStat">Бежит вместо поезда</span></div>
+ <div class="dock"><div class="hero tap">
   <button data-p="pet"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.7 5c2 0 3.6 1.1 4.3 2.6C11.7 6.1 13.3 5 15.3 5c3.4 0 5.5 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg>Погладить</button>
   <button data-p="fast"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Быстрее</button></div>
- <div class="sheet" style="top:49%">
+ <div class="sheet">
   <span class="chip t"><i></i>Опрос пассажиров МЦД</span>
   <h1>Как прошла поездка?</h1>
   <div class="card"><div class="row"><span class="coin">₽</span><div><b style="font:700 14px Unbounded">Твой кэшбэк</b><div class="mu" style="margin:0;font-size:12.5px" id="hRank">Звание: —</div></div><span class="big" id="hPct">1%</span></div>
    <div class="seg t" id="hSeg" style="margin-top:12px"></div><div class="mu" style="font-size:12.5px;margin-top:8px" id="hTxt"></div></div>
   <div class="lock" id="hLock" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="hLockT"></span></div>
   <button class="btn" id="go">Выбрать поездку</button>
- </div>
+ </div></div>
 </section>
 
 <!-- МАРШРУТ -->
@@ -107,9 +116,9 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 .rt{margin-top:10px;font:700 13px Manrope;color:var(--a3d)}
 </style>
 <section class="scr" id="s-route">
- <div class="sheet" style="top:30%">
+ <div class="sheet">
   <h2 style="margin-top:4px">Какая была поездка?</h2>
-  <p class="mu">Выбери диаметр и станции — так мы поймём, где что улучшать</p>
+  <p class="mu">Выбери диаметр и станции — так мы поймём, где и что улучшать</p>
   <div class="dia" id="dia"></div>
   <div class="fld"><div class="st"><button id="fFrom" class="ph"><span>Откуда</span><em style="font-style:normal">Станция</em></button><button id="fTo" class="ph"><span>Куда</span><em style="font-style:normal">Станция</em></button></div>
    <button class="swap" id="swap" aria-label="Поменять местами"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4v16M8 4L4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg></button></div>
@@ -137,7 +146,7 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 
 <!-- ВОПРОСЫ -->
 <style>
-.q .sheet{top:44%}
+
 .orbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .oc{position:relative;border-radius:24px;padding:14px 4px 13px;text-align:center;background:linear-gradient(160deg,#ffffff12,#ffffff04);border:1.5px solid transparent;transition:transform .2s,border-color .2s,background .2s}
 .oc b{display:block;font:700 12.5px Unbounded;margin-top:10px}
@@ -199,7 +208,7 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 @keyframes spin{from{transform:rotateY(-540deg) scale(.3)}to{transform:none}}@keyframes shine{to{background-position:-250% 0}}
 </style>
 <section class="scr" id="s-done">
- <div class="sheet" style="top:38%">
+ <div class="sheet">
   <h2 style="margin-top:4px">Спасибо!</h2><p class="mu" id="dRoute">Твой отзыв ушёл команде МЦД</p>
   <div class="bdg" id="bdg"></div>
   <div class="stat"><div><b id="stR">1</b>поездок</div><div><b id="stC" style="color:var(--a3d)">1%</b>кэшбэк</div><div><b id="stS">0</b>станций</div></div>
@@ -243,18 +252,18 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 .det b{display:block;font:700 15px Unbounded}.det span{font-size:13px;color:var(--m)}.det em{margin-left:auto;font:700 28px Unbounded;font-style:normal}
 .chart{position:relative;margin-top:14px}
 .bars{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 0;scrollbar-width:none}.bars::-webkit-scrollbar{display:none}
-.bar{flex:none;width:40px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.bar .col{position:relative;width:30px;height:250px;display:flex;align-items:flex-end}
-.bar .col i{display:block;width:100%;border-radius:10px 10px 6px 6px;height:var(--h);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 45%,color-mix(in srgb,var(--c) 75%,#fff) 60%,var(--c) 80%);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);transition:height .8s cubic-bezier(.2,.8,.2,1);position:relative}
-.bar .col i::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--c) 60%,#fff)}
+.bar{flex:none;width:58px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.bar .col{position:relative;width:30px;height:min(250px,34vh);display:flex;align-items:flex-end}
+.bar .col i{display:block;width:100%;border-radius:10px 10px 6px 6px;height:var(--h);background:linear-gradient(90deg,var(--cd),var(--c) 45%,var(--cl) 60%,var(--c) 80%);box-shadow:0 0 16px var(--cg);transition:height .8s cubic-bezier(.2,.8,.2,1);position:relative}
+.bar .col i::before{content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;background:var(--cl)}
 .bar.on .col i{outline:2px solid #fff;outline-offset:3px}
-.bar small{display:block;height:116px;margin-top:10px;writing-mode:vertical-rl;transform:rotate(180deg);font:700 12px Manrope;color:var(--m);white-space:nowrap}
+.bar small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:58px;height:44px;margin-top:9px;text-align:center;font:700 10.5px/1.3 Manrope;color:var(--m);overflow-wrap:anywhere;hyphens:auto}
 .bar.on small{color:#fff}
 .nav2{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.nav2 button{width:44px;height:44px;border-radius:14px;background:#ffffff12;display:grid;place-items:center}
 .lg{display:flex;align-items:center;gap:8px;margin-top:6px;font:600 12px Manrope;color:var(--m)}.lg i{flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,#2fd27a,#ffd23f,#ff4d4d)}
 </style>
 <section class="scr tb" id="s-load"><div class="in tap">
- <span class="chip t"><i></i>Будни · 17:00</span><h2>Загрузка станций</h2><p class="mu">Чем выше столбик, тем больше людей. Листай вправо-влево и нажимай на станцию</p>
+ <span class="chip t"><i></i>Будни · 17:00</span><h2>Загруженность станций</h2><p class="mu">Чем выше столбик, тем больше людей. Листай вправо-влево и нажимай на станцию</p>
  <div class="lch" id="lch"></div>
  <div class="det" id="det"></div>
  <div class="chart"><div class="bars" id="bars"></div></div>
@@ -297,7 +306,7 @@ h3{font:700 15px Unbounded;margin:22px 0 0}
 
 <nav id="tabs" aria-label="Разделы">
  <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M9 21l1-4M15 21l-1-4"/><circle cx="9" cy="14" r=".8" fill="currentColor"/><circle cx="15" cy="14" r=".8" fill="currentColor"/></svg>Поездка</button>
- <button data-tab="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V13M10 20V8M15 20v-5M20 20V4"/></svg>Загрузка</button>
+ <button data-tab="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V13M10 20V8M15 20v-5M20 20V4"/></svg>Станции</button>
  <button data-tab="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 7.5v9M10 7.5h3a2.5 2.5 0 010 5h-4M8.5 15h4"/></svg>Кэшбэк</button>
  <button data-tab="badges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M9 11l2 2 4-4"/></svg>Значки</button>
  <button data-tab="fixes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1016 0 8 8 0 00-16 0"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg>Изменения</button>

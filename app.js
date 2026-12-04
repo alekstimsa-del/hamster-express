@@ -158,22 +158,24 @@ const MODES={run:{th:Math.PI,k:.46,h:.62,tz:4,ty:-.1,off:.23},
 let cur={...MODES.run},from={...MODES.run},to=MODES.run,mt=1,mode='run';
 function setMode(n){if(n===mode)return;from={...cur};to=MODES[n];mode=n;mt=RM?1:0}
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-let react=null,sleeping=false,blinkAt=2,px=0,py=0,gx=0,gy=0,puffT=0,chew=0,speed=1,speedT=0,t0=performance.now(),last=t0;
+let fitD=0,fitO=null,react=null,sleeping=false,blinkAt=2,px=0,py=0,gx=0,gy=0,puffT=0,chew=0,speed=1,speedT=0,t0=performance.now(),last=t0;
 let mood=null,moodT=0;const hamReact=k=>{react={k,t:0};if(k==='good'||k==='bad'||k==='mid'){mood=k;moodT=0;say(k)}};
 function loop(now){requestAnimationFrame(loop);if(!R||document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
  if(mt<1){mt=Math.min(1,mt+dt/.9);const e=ease(mt);for(const k in to)cur[k]=from[k]+(to[k]-from[k])*e}
  const running=Math.abs(cur.th)>1.6&&!sleeping;
  if(speedT>0){speedT-=dt;if(speedT<=0)speed=1}
- const asp=cam.aspect,W=2.3/cur.k,d=(W/2)/(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*asp);
+ const asp=cam.aspect,tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),W=2.3/cur.k,fr=freeArea(),dT=Math.max((W/2)/(tn*asp),2.5/(2*tn*.8*fr.h));
+ fitD=fitD?fitD+(dT-fitD)*.12:dT;const d=fitD;H.visible=fr.h*app.clientHeight>105;
  gx+=(px-gx)*.06;gy+=(py-gy)*.06;
  cam.position.set(Math.sin(cur.th)*d+gx*.35+(running?.2:0),cur.h-gy*.2,Math.cos(cur.th)*d);cam.lookAt(0,cur.ty,-cur.tz*Math.cos(cur.th));
- const w=app.clientWidth,h=app.clientHeight;cam.setViewOffset(w,h,0,h*cur.off,w,h);
+ const w=app.clientWidth,h=app.clientHeight;cam.clearViewOffset();cam.updateMatrixWorld();const pv=new THREE.Vector3(0,running?-.1:0,0).project(cam),f0=(1-pv.y)/2,oT=f0-fr.c;
+ fitO=fitO==null?oT:fitO+(oT-fitO)*.12;cam.setViewOffset(w,h,0,h*fitO,w,h);
  U.uKey.value.copy(cam.position).add(new THREE.Vector3(2,4,0)).normalize();
  G.track.visible=Math.abs(cur.th)>1.3;G.run.visible=Math.abs(cur.th)>1.6;
  U.uT.value=t*(running?2.2*speed:1);
  let rx=0,ry=0,rz=0,y=0,sc=1;
  if(running){const ph=t*13*speed;y=-.05+Math.abs(Math.sin(ph))*.08;rx=.12;ry=.1+Math.sin(ph*.5)*.04;rz=.04+Math.sin(ph)*.05;
-  G.feet[0].position.y=-.9+Math.max(0,Math.sin(ph))*.22;G.feet[1].position.y=-.9+Math.max(0,-Math.sin(ph))*.22;G.feet[0].rotation.x=-.3*Math.max(0,Math.sin(ph));G.feet[1].rotation.x=-.3*Math.max(0,-Math.sin(ph));
+  G.feet.forEach((f,j)=>{const a=ph+j*Math.PI,sw=Math.sin(a),lift=Math.max(0,Math.cos(a));f.position.z=-.62-sw*.14;f.position.y=-.92+lift*.13+(sw>0?sw*.05:0);f.rotation.x=-.15-Math.max(0,sw)*.75;f.rotation.z=(j?-1:1)*(.12+lift*.08);f.scale.y=1-lift*.15});
   G.sl.position.z=-((t*9*speed)%.65);G.st.position.z=-((t*24*speed)%3.2);
   for(const m of G.signs){m.position.z-=9*speed*dt;if(m.position.z<-9){m.position.z+=48;signText(m,sq[sqi++%sq.length])}}}
  else{sc=1+Math.sin(t*2.2)*.012;ry=.35*gx;rx=-.05+.12*gy;if((t%5)<.45)rx+=Math.sin(t*60)*.02;
@@ -201,6 +203,9 @@ function fx(kinds,n,spread=160){const m=mouthXY();for(let i=0;i<(RM?0:n);i++){co
 function say(k){const b=$('#bub');if(!b||!ok3d)return;const L={good:['Пи-пи! Ура!','Супер!','Так держать!'],mid:['Ну… сойдёт','Хм-м…','Бывало и лучше'],bad:['Эх… грустно','Пи… обидно','Надо исправить!']}[k];
  b.textContent=L[Math.random()*L.length|0];b.className='on '+k;const m=mouthXY();b.style.left=Math.min(app.clientWidth-150,m.x+40)+'px';b.style.top=Math.max(70,m.y-150)+'px';clearTimeout(say.t);say.t=setTimeout(()=>b.className='',1800);
  fx({good:[['heart','o'],['star','t'],['heart','t'],['star','o']],mid:[['bub','t'],['bub','o']],bad:[['drop','t']]}[k],k==='mid'?3:7)}
+function freeArea(){const H0=app.clientHeight,el=$('#s-'+scr),top=60;let b=H0*.55;
+ if(el){const t=el.querySelector('.dock')||el.querySelector('.sheet')||el.querySelector('.ctr');if(t){const r=t.getBoundingClientRect(),a=app.getBoundingClientRect();b=r.top-a.top}}
+ b=Math.max(top+120,b);return{h:(b-top)/H0,c:(top+b)/2/H0}}
 function mouthXY(){if(!ok3d)return{x:app.clientWidth/2,y:app.clientHeight*.3};const v=new THREE.Vector3(0,.25,.9);H.localToWorld(v);v.project(cam);return{x:(v.x+1)/2*app.clientWidth,y:(1-v.y)/2*app.clientHeight}}
 
 /* ---------- экраны ---------- */
@@ -216,7 +221,7 @@ const segs=(el,n,c)=>{el.innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<c
 const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 function nextTxt(n){const r=rank(n),nx=BD[r];if(!nx)return'Максимальное звание — кэшбэк 10%';const left=nx[0]-n;return`Ещё ${left} ${plural(left,'поездка','поездки','поездок')} до «${nx[1]}» — ${nx[4]}%`}
 function nextProg(n){const r=rank(n),nx=BD[r];if(!nx)return 5;const prev=r?BD[r-1][0]:0;return Math.round((n-prev)/(nx[0]-prev)*5)}
-function drawHome(){const n=rides.length,ss=rides.reduce((a,r)=>a+r.stops,0),r=rank(n);$('#hStat').textContent=n?`Пробежал с тобой ${ss} ${plural(ss,'станцию','станции','станций')}`:'Бежит вместо поезда';
+function drawHome(){const n=rides.length,ss=rides.reduce((a,r)=>a+r.stops,0),r=rank(n);
  $('#hPct').textContent=cb(n)+'%';$('#hRank').textContent=r?`Звание «${BD[r-1][1]}»`:'Звания пока нет — оцени первую поездку';segs($('#hSeg'),5,nextProg(n));$('#hTxt').textContent=nextTxt(n);
  const m=limit();$('#hLock').hidden=!m;$('#hLockT').textContent=m||'';$('#go').disabled=!!m}
 setInterval(()=>{if(scr==='home')drawHome()},30e3);
@@ -300,10 +305,10 @@ const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h/99
 function loads(l){const S=LINES[l].s,n=S.length,ci=S.map((x,i)=>CEN.includes(x)?i:-1).filter(i=>i>=0),c=ci.reduce((a,b)=>a+b,0)/ci.length;
  return S.map((x,i)=>Math.round(HUB[x]||Math.min(78,18+50*Math.exp(-(((i-c)/(n*.3))**2))+hsh(x)*12)))}
 let ldL=1,ldSel=null;
-const lc=v=>`hsl(${Math.round((1-Math.min(1,Math.max(0,(v-15)/80)))*125)} 80% 50%)`,lw=v=>v<35?'Свободно':v<55?'Умеренно':v<75?'Загружено':'Битком';
+const hue=v=>Math.round((1-Math.min(1,Math.max(0,(v-15)/80)))*125),lc=v=>`hsl(${hue(v)},80%,50%)`,lcv=v=>`--c:hsl(${hue(v)},80%,50%);--cd:hsl(${hue(v)},80%,32%);--cl:hsl(${hue(v)},85%,72%);--cg:hsla(${hue(v)},80%,50%,.45)`,lw=v=>v<35?'Свободно':v<55?'Умеренно':v<75?'Загружено':'Битком';
 function drawLoad(){const L=LINES[ldL],v=loads(ldL);if(ldSel==null)ldSel=v.indexOf(Math.max(...v));
  $('#lch').innerHTML=Object.entries(LINES).map(([k,x])=>`<button data-ll="${k}" class="${+k===ldL?'on':''}"><i style="background:${x.c}"></i>МЦД-${k}</button>`).join('');
- $('#bars').innerHTML=L.s.map((x,i)=>`<div class="bar ${i===ldSel?'on':''}" data-b="${i}" role="button" aria-label="${esc(x)}, ${v[i]}%"><div class="col"><i style="--c:${lc(v[i])};--h:0%"></i></div><small>${esc(x)}</small></div>`).join('');
+ $('#bars').innerHTML=L.s.map((x,i)=>`<div class="bar ${i===ldSel?'on':''}" data-b="${i}" role="button" aria-label="${esc(x)}, ${v[i]}%"><div class="col"><i style="${lcv(v[i])};--h:0%"></i></div><small>${esc(x)}</small></div>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#bars .col i').forEach((e,i)=>e.style.setProperty('--h',v[i]+'%'))));det();setTimeout(()=>{const o=$('#bars .bar.on');if(o)$('#bars').scrollTo({left:Math.max(0,o.offsetLeft-$('#bars').clientWidth/2+20),behavior:'smooth'})},60)}
 function det(){const v=loads(ldL),i=ldSel,c=lc(v[i]);$('#det').innerHTML=`<div><b>${esc(LINES[ldL].s[i])}</b><span>МЦД-${ldL} · ${lw(v[i])}</span></div><em style="color:${c}">${v[i]}%</em>`;
  $$('#bars .bar').forEach(b=>b.classList.toggle('on',+b.dataset.b===i))}
@@ -332,6 +337,9 @@ app.addEventListener('pointerdown',()=>{if(!sleeping)idle=performance.now()});
 $('#zz').onclick=()=>{ac();wake()};addEventListener('keydown',wake);
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;px=Math.max(-1,Math.min(1,e.gamma/30));py=Math.max(-1,Math.min(1,(e.beta-45)/30))});
 setInterval(()=>{if(!sleeping&&ok3d&&['home','q','badges','wallet'].includes(scr)&&!$('#medal').classList.contains('on')&&!$('#pick').classList.contains('on')&&performance.now()-idle>25000){sleeping=true;$('#zz').classList.add('on')}},1000);
+
+/* кнопки панелей — в липкий низ */
+$$('.sheet').forEach(sh=>{const b=[...sh.children].filter(c=>c.classList.contains('btn'));if(!b.length)return;const f=document.createElement('div');f.className='foot';b.forEach(x=>f.appendChild(x));sh.appendChild(f)});
 
 /* запуск */
 show('home');
